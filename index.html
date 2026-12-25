@@ -757,10 +757,10 @@ function openFR(key) {
   $('frOp').value = d.op || ''; $('frBreed').value = d.breed || ''; $('frWeight').value = d.weight || ''; $('frFlock').value = d.flock || ''; setBio(d.bio || ''); $('frTeam').value = d.team || ''; $('frTeamN').value = d.teamN || ''; $('frStart').value = d.start || ''; $('frEnd').value = d.end || '';
   if (startTs) {   // الوقت أوتوماتيك: البداية = تسجيل الاسم، والنهاية = وقت خلاص الكارت
     $('frStart').value = hhmm(startTs);
-    if (!(frData && frData.end)) $('frEnd').value = hhmm(Date.now());
+    $('frEnd').value = hhmm(Date.now());   // النهاية بتتسجّل وقت الضغط على «حفظ» (مش وقت فتح الكارت)
     $('frStart').readOnly = $('frEnd').readOnly = true;
     $('frTimeNote').style.display = 'block';
-    $('frTimeNote').innerHTML = '⏱️ الوقت بيتحسب لوحده: البداية من وقت ما سجّلت اسمك، والنهاية وقت ما خلّصت الكارت ده' +
+    $('frTimeNote').innerHTML = '⏱️ الوقت بيتحسب لوحده: البداية من وقت ما سجّلت اسمك، و<b>النهاية وقت ما تدوس «حفظ»</b> — فاكتب الكارت براحتك واحفظه بعد آخر كيس' +
       '<br><b style="font-size:14px">مدة العمل: ' + frDur($('frStart').value, $('frEnd').value) + '</b>';
   } else {
     $('frStart').readOnly = $('frEnd').readOnly = false;
@@ -956,6 +956,7 @@ function nameLists() {   // اقتراحات الأسماء وهو بيكتب
   });
 }
 $('frSave').onclick = function () {
+  if (startTs && $('frEnd').readOnly) $('frEnd').value = hhmm(Date.now());   // نهاية العمل = لحظة الحفظ
   var d = readFR(), e = checkFR(d);
   if (e) { $('frErr').textContent = e; return; }
   // المراجعة بتشتغل في الخلفية من غير ما المهندس يشوفها: الملاحظات بتتسجل في الشيت للإدارة والتيم ليدر بس
