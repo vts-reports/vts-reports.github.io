@@ -1,7 +1,7 @@
 /* VTS EGYPT — تقرير شغل اليوم
    بيخزّن الأبلكيشن على الموبايل عشان يفتح حتى لو مفيش أي نت.
    لما يكون فيه نت بيجيب أحدث نسخة، ولما مايكونش بيفتح النسخة المتخزنة. */
-var CACHE = 'vts-app-v5';
+var CACHE = 'vts-app-v6';
 var FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', function (e) {
@@ -21,7 +21,9 @@ self.addEventListener('fetch', function (e) {
   if (url.origin !== self.location.origin) return;                    // أي حاجة برّه الأبلكيشن (جوجل) زي ما هي
 
   // الصفحة نفسها: من النت لو موجود (عشان التحديثات توصل)، ولو النت مش موجود أو بطيء: من الموبايل
-  if (req.mode === 'navigate' || /\/(index\.html)?$/.test(url.pathname)) {
+  var scopePath = new URL(self.registration.scope).pathname;
+  if (url.pathname.indexOf(scopePath) === 0 && url.pathname.slice(scopePath.length).indexOf('/') >= 0) return;   // صفحات تانية في فولدرات (زي لوحة المتابعة) مالهاش دعوة بالأبلكيشن
+  if (url.pathname === scopePath || url.pathname === scopePath + 'index.html') {
     e.respondWith(new Promise(function (resolve) {
       var done = false;
       var fromCache = function () {

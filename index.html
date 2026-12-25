@@ -2276,6 +2276,12 @@ getLocation();
   Array.prototype.forEach.call(document.querySelectorAll('#steps button'), function (b) {
     b.onclick = function () { var el = $(b.dataset.go); if (el && el.offsetParent) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
   });
+  // مدخل مخفي للوحة المتابعة (للإدارة بس، وبرقم سري): 5 دوسات على لوجو VTS
+  var lgTap = 0, lgT = null;
+  $('lgVts').addEventListener('click', function () {
+    lgTap++; clearTimeout(lgT); lgT = setTimeout(function () { lgTap = 0; }, 2500);
+    if (lgTap >= 5 && /^https:\/\/vts-reports\.github\.io/.test(location.href)) { lgTap = 0; location.href = 'dashboard/'; }
+  });
   $('fab').onclick = function () {
     var a = fabAct; if (!a) return;
     if (a.t === 'data') { if (!dataReady()) { needData(); $('cardData').scrollIntoView({ behavior: 'smooth', block: 'start' }); } else $('cardPhotos').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
