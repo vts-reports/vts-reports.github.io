@@ -755,12 +755,12 @@ function openFR(key) {
   $('frSite').value = d.site || META.site; $('frRep').value = d.rep || '';
   $('frBirds').value = d.birds || ''; $('frDead').value = d.dead === 0 ? '0' : (d.dead || ''); $('frCull').value = d.cull === 0 ? '0' : (d.cull || '');
   $('frOp').value = d.op || ''; $('frBreed').value = d.breed || ''; $('frWeight').value = d.weight || ''; $('frFlock').value = d.flock || ''; setBio(d.bio || ''); $('frTeam').value = d.team || ''; $('frTeamN').value = d.teamN || ''; $('frStart').value = d.start || ''; $('frEnd').value = d.end || '';
-  if (startTs) {   // الوقت أوتوماتيك: البداية = تسجيل الاسم، والنهاية = وقت خلاص الكارت
+  if (startTs) {   // الوقت أوتوماتيك: البداية = أول صورة، والنهاية = وقت حفظ الكارت
     $('frStart').value = hhmm(startTs);
     $('frEnd').value = hhmm(Date.now());   // النهاية بتتسجّل وقت الضغط على «حفظ» (مش وقت فتح الكارت)
     $('frStart').readOnly = $('frEnd').readOnly = true;
     $('frTimeNote').style.display = 'block';
-    $('frTimeNote').innerHTML = '⏱️ الوقت بيتحسب لوحده: البداية من وقت ما سجّلت اسمك، و<b>النهاية وقت ما تدوس «حفظ»</b> — فاكتب الكارت براحتك واحفظه بعد آخر كيس' +
+    $('frTimeNote').innerHTML = '⏱️ الوقت بيتحسب لوحده: البداية من وقت أول صورة صوّرتها، و<b>النهاية وقت ما تدوس «حفظ»</b> — فاكتب الكارت براحتك واحفظه بعد آخر كيس' +
       '<br><b style="font-size:14px">مدة العمل: ' + frDur($('frStart').value, $('frEnd').value) + '</b>';
   } else {
     $('frStart').readOnly = $('frEnd').readOnly = false;
@@ -1769,9 +1769,8 @@ function dbClear() {
     } catch (e) { res(); }
   });
 }
-var startTs = null;   // وقت ما المهندس سجّل اسمه = بداية العمل
+var startTs = null;   // بداية العمل = وقت أول صورة يصوّرها (مش وقت ما يفتح اللينك أو يختار اسمه)
 function saveFields() {
-  if (!startTs && getVal('engineer')) startTs = Date.now();
   dbSet('fields', { engineer: getVal('engineer'), region: $('region').value, site: getVal('site'),
     sector: $('sector').value, notes: getVal('notes'), mapLink: getVal('mapLink'), startTs: startTs });
 }
@@ -2119,7 +2118,12 @@ function saveStates() {   // حالة كل صورة (اترفعت / لا يوج�
 function updateCount() {
   if (!CONFIG) return;
   refreshSeq();
-  if (stReady) saveStates();
+  if (stReady) {
+    saveStates();
+    var anyPh = countOf('up') + countOf('pending') > 0;
+    if (!startTs && anyPh) { startTs = Date.now(); saveFields(); }         // أول صورة = بداية العمل
+    else if (startTs && !anyPh && countOf('none') === 0) { startTs = null; saveFields(); }   // فتح اللينك بس من غير شغل: مايتحسبش
+  }
   var up = countOf('up'), pe = countOf('pending'), nn = countOf('none');
   $('photoCount').textContent = 'اتصوّر ' + (up + pe) + ' من ' + totalNeeded() + ' (اترفع ' + up + ')' + (nn ? ' — و ' + nn + ' «لا يوجد»' : '');
   if (sending) prog();
@@ -2315,6 +2319,7 @@ function nextSlot() {
 }
 function brandTick() {
   try {
+    if (typeof startTs !== 'undefined' && !startTs) $('heroStart').textContent = '⏱ بداية العمل: مع أول صورة';
     if (typeof startTs !== 'undefined' && startTs) $('heroStart').textContent = '⏱ بداية العمل: ' + new Date(startTs).toLocaleTimeString('ar-EG', { hour: 'numeric', minute: '2-digit' });
     var inForm = $('form').style.display !== 'none', sentV = $('done').style.display === 'block';
     var dOk = dataReady(), lOk = !!loc || !!getVal('mapLink'), tot = CONFIG ? totalNeeded() : 0;
