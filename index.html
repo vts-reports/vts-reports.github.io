@@ -2437,7 +2437,7 @@ function uploadPlaceholders() {
 function healDraft() {
   var eng = getVal('engineer');
   if (!eng) return Promise.resolve();
-  return run('getDraft', eng).then(function (d) {
+  function heal(d) {
     var links = (d && d.links) || {};
     var todo = Object.keys(slots).filter(function (k) { return photos[k] === 'up' && full[k] && !(links[k] && links[k].url); });
     var i = 0;
@@ -2448,12 +2448,21 @@ function healDraft() {
       return run('savePhoto', meta(), k, slots[k].name, full[k]).then(next, next);
     }
     return next();
+  }
+  return run('getDraft', eng).then(function (d) {
+    if (d) return heal(d);
+    // مفيش تقرير مفتوح على السيرفر: ممكن يكون اتسجّل خلاص والرد ماوصلش (النت فصل) — ساعتها مانرفعش حاجة تاني
+    return run('lastDone', eng, getVal('site')).then(function (ld) { if (!ld) return heal(null); }, function () { return heal(null); });
   }).catch(function () {});
 }
 // السيرفر قال فيه صور ناقصة ومش على الموبايل: نفضّي خاناتها عشان يصوّرها تاني
 function markMissing() {
   var eng = getVal('engineer'); if (!eng) return;
   run('getDraft', eng).then(function (d) {
+    if (d) return d;
+    return run('lastDone', eng, getVal('site')).then(function (ld) { return ld ? { done: true } : null; }, function () { return null; });
+  }).then(function (d) {
+    if (d && d.done) { $('err').textContent = '✅ التقرير اتسجّل قبل كده — ماتصوّرش تاني. اقفل الأبلكيشن وافتحه.'; return; }
     var links = (d && d.links) || {}, n = 0;
     Object.keys(slots).forEach(function (k) {
       if (photos[k] === 'up' && !(links[k] && links[k].url)) { delete photos[k]; delete full[k]; delete thumbs[k]; dbSet('full:' + k, null); dbSet('thumb:' + k, null); drawSlot(k); n++; }
