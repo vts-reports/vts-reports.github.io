@@ -894,13 +894,21 @@ function softCheckFR(d) {
     if (n && !isNaN(v.qty) && v.qty > 0 && B > 0) {
       var tot = v.qty * n;
       if (v.qty >= 100 && v.qty * 1 >= B * 0.05) w.push({ t: lbl + ': كتبت ' + fmtK(v.qty) + ' أمبولة = ' + fmtK(tot) + ' جرعة! لو ده عدد الجرعات، يبقى الأمبولات حوالي ' + Math.ceil(B / n) });
-      else if (tot < B * 0.95) w.push({ t: lbl + ': ' + fmtK(v.qty) + ' أمبولة × ' + fmtK(n) + ' = ' + fmtK(tot) + ' جرعة بس، أقل من عدد الطيور (' + fmtK(B) + ')' });
-      else if (tot > B * 1.6) w.push({ t: lbl + ': ' + fmtK(v.qty) + ' أمبولة × ' + fmtK(n) + ' = ' + fmtK(tot) + ' جرعة، أكتر بكتير من عدد الطيور (' + fmtK(B) + ')' });
+      else {   // نفس اللقاح ممكن يتقسم على أمبولات 4000 و 2000: بنجمع الجرعات للنوع كله
+        var fk = String(v.name).replace(/\d+/g, '').replace(/\s+/g, ' ').trim().toUpperCase();
+        var fm = bySize[fk] = bySize[fk] || { tot: 0, parts: [], lbl: lbl };
+        fm.tot += tot; fm.parts.push(fmtK(v.qty) + ' أمبولة × ' + fmtK(n));
+      }
     }
     var b1 = String(v.b1 || '').replace(/\s/g, ''), b2 = String(v.b2 || '').replace(/\s/g, '');
     if (b1 && (b1.length < 4 || /^(\d)\1*$/.test(b1))) w.push({ t: lbl + ': رقم Batch اللقاح «' + v.b1 + '» شكله ناقص أو غلط' });
     if (b2 && (b2.length < 4 || /^(\d)\1*$/.test(b2))) w.push({ t: lbl + ': رقم Batch المذيب «' + v.b2 + '» شكله ناقص أو غلط' });
     if (b1 && b2 && b1.toLowerCase() === b2.toLowerCase()) w.push({ t: lbl + ': Batch اللقاح زي Batch المذيب بالظبط، راجعهم' });
+  });
+  Object.keys(bySize).forEach(function (fk) {
+    var fm = bySize[fk], nm = fm.parts.length > 1 ? fk : fm.lbl;
+    if (fm.tot < B * 0.95) w.push({ t: nm + ': ' + fm.parts.join(' + ') + ' = ' + fmtK(fm.tot) + ' جرعة بس، أقل من عدد الطيور (' + fmtK(B) + ')' });
+    else if (fm.tot > B * 1.6) w.push({ t: nm + ': ' + fm.parts.join(' + ') + ' = ' + fmtK(fm.tot) + ' جرعة، أكتر بكتير من عدد الطيور (' + fmtK(B) + ')' });
   });
   // الأرقام
   if (B > 150000) w.push({ t: 'عدد الطيور ' + fmtK(B) + ' كبير جدًا، راجعه' });
