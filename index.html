@@ -1761,6 +1761,7 @@ function dbGet(k) {
   });
 }
 function dbClear() {
+  try { localStorage.removeItem('vx_fields'); } catch (e) {}
   return new Promise(function (res) {
     if (!DB) return res();
     try {
@@ -1771,8 +1772,10 @@ function dbClear() {
 }
 var startTs = null;   // بداية العمل = وقت أول صورة يصوّرها (مش وقت ما يفتح اللينك أو يختار اسمه)
 function saveFields() {
-  dbSet('fields', { engineer: getVal('engineer'), region: $('region').value, site: getVal('site'),
-    sector: $('sector').value, notes: getVal('notes'), mapLink: getVal('mapLink'), startTs: startTs });
+  var f = { engineer: getVal('engineer'), region: $('region').value, site: getVal('site'),
+    sector: $('sector').value, notes: getVal('notes'), mapLink: getVal('mapLink'), startTs: startTs };
+  dbSet('fields', f);
+  try { localStorage.setItem('vx_fields', JSON.stringify(f)); } catch (e) {}   // نسخة احتياطي لو ذاكرة الصور اتمسحت
 }
 function hhmm(t) { var d = new Date(t); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
 
@@ -1865,6 +1868,7 @@ Promise.all([getConfigSafe(), dbOpen()]).then(function (r) {
 // اللي متسجل على الموبايل (لو الموبايل سايبه)
 function restoreLocal() {
   return dbGet('fields').then(function (f) {
+    if (!f) { try { f = JSON.parse(localStorage.getItem('vx_fields') || 'null'); } catch (e) { f = null; } }
     if (f) {
       if (f.engineer) $('engineer').value = f.engineer;
       if (f.region) $('region').value = f.region;
