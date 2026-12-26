@@ -3132,6 +3132,21 @@ if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js', { scope: './' }).catch(function () {}); });
 }
 try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+// لو اتفتح من جوه الواتساب/فيسبوك: ده متصفح تاني ليه ذاكرة لوحده (الشغل مش هيتحفظ مع شغل Chrome)، فنوجّهه لـ Chrome
+(function () {
+  var ua = navigator.userAgent || '';
+  var inApp = /WhatsApp|FBAN|FBAV|FB_IAB|Instagram|Messenger|Line\/|Telegram/i.test(ua) || (/Android/i.test(ua) && /; wv\)/.test(ua));
+  if (!inApp || window.matchMedia('(display-mode: standalone)').matches) return;
+  var url = location.href.replace(/^https?:\/\//, '');
+  var d = document.createElement('div');
+  d.style.cssText = 'position:fixed;inset:0;z-index:99999;background:linear-gradient(140deg,#0d2234,#0b4a8b);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;text-align:center;font-family:Tahoma,Arial';
+  d.innerHTML = '<div style="font-size:54px">⚠️</div><h2 style="margin:10px 0 8px;font-size:22px">افتح الأبلكيشن من Chrome</h2>' +
+    '<p style="font-size:15px;line-height:1.8;color:#cfe0f3;margin:0 0 20px">إنت فاتحه من جوه الواتساب، وده ممكن يضيّع صورك لو الموبايل قفل.<br>افتحه من <b>أيقونة VTS تقارير</b> أو من <b>Chrome</b>.</p>' +
+    '<a href="intent://' + url + '#Intent;scheme=https;package=com.android.chrome;end" style="display:block;width:100%;max-width:320px;background:#2E7D1F;color:#fff;text-decoration:none;font-weight:bold;font-size:18px;padding:15px;border-radius:16px">افتح في Chrome</a>' +
+    '<button type="button" id="inAppGo" style="margin-top:14px;background:none;border:1px solid rgba(255,255,255,.4);color:#cfe0f3;border-radius:12px;padding:9px 16px;font:14px Tahoma,Arial">كمّل هنا على مسؤوليتي</button>';
+  document.body.appendChild(d);
+  document.getElementById('inAppGo').onclick = function () { d.remove(); };
+})();
 </script>
 </body>
 </html>
