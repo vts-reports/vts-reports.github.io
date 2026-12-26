@@ -1,7 +1,7 @@
 /* VTS EGYPT — تقرير شغل اليوم
    بيخزّن الأبلكيشن على الموبايل عشان يفتح حتى لو مفيش أي نت.
    لما يكون فيه نت بيجيب أحدث نسخة، ولما مايكونش بيفتح النسخة المتخزنة. */
-var CACHE = 'vts-app-v15';
+var CACHE = 'vts-app-v16';
 var FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', function (e) {

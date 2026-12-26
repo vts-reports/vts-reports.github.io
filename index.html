@@ -1783,16 +1783,21 @@ function hhmm(t) { var d = new Date(t); return ('0' + d.getHours()).slice(-2) + 
 /* ---------- ترتيب الصور على حسب خطوات الشغل الحقيقية ----------
    (الترتيب ده للعرض والقفل والـ PDF بس، والشيت بيسجّل كل صورة في عمودها باسمها) */
 var SERVER_KEYS = [];
-var PHOTO_ORDER_MOVES = [['needles', 'calib'], ['syringes', 'calib']];   // [البند، يتحط قبل]
+var PHOTO_ORDER_MOVES = [['needles', 'calib'], ['syringes', 'calib'],   // [البند، يتحط قبل] — '' = في الآخر
+  ['steril', 'batches'], ['sterilt', 'batches'], ['frcard', '']];
+var PHOTO_GROUPS = { parafilm: '\uD83E\uDDF4 العزل', steril: '\uD83E\uDDFC التعقيم', batches: '\uD83C\uDFF7\uFE0F الحافظة والكارت النهائي' };
 function orderPhotos(list) {
-  list = (list || []).slice();
+  list = (list || []).map(function (p) { var o = {}; for (var k in p) o[k] = p[k]; return o; });
   PHOTO_ORDER_MOVES.forEach(function (m) {
     var i = list.findIndex(function (p) { return p.id === m[0]; });
-    if (i < 0 || !list.some(function (p) { return p.id === m[1]; })) return;
+    if (i < 0 || (m[1] && !list.some(function (p) { return p.id === m[1]; }))) return;
     var it = list.splice(i, 1)[0];
+    if (!m[1]) { list.push(it); return; }
     var j = list.findIndex(function (p) { return p.id === m[1]; });
     list.splice(j, 0, it);
   });
+  if (list.some(function (p) { return p.id === 'steril'; }) && list.some(function (p) { return p.id === 'batches'; }))
+    list.forEach(function (p) { if (PHOTO_GROUPS[p.id]) p.group = PHOTO_GROUPS[p.id]; });
   return list;
 }
 
